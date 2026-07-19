@@ -94,7 +94,7 @@ const sources: TrafficSource[] = [
 
 const offers: Offer[] = [
   { id: "of_saas", name: "TaskPilot SaaS Trial", vertical: "B2B SaaS", payout: 45 },
-  { id: "of_insurance", name: "Home Insurance Lead", vertical: "Insurance", payout: 22 },
+  { id: "of_insurance", name: "Home Insurance Lead", vertical: "Insurance", payout: 38 },
   { id: "of_fitness", name: "FitStack Subscription", vertical: "Health & Fitness", payout: 60 },
   { id: "of_finapp", name: "Coinlet App Install", vertical: "Finance", payout: 8 },
   { id: "of_ecom", name: "Lumen Desk Lamp (e-com)", vertical: "E-commerce", payout: 68 },
@@ -126,13 +126,14 @@ const campaignSpecs: CampaignSpec[] = [
   { id: "cmp_search_comp", name: "Competitor Conquest", channel: "Search", sourceId: "src_bing", offerId: "of_saas", dailyImpressions: 6800, ctr: 0.022, cpc: 1.85, lpCtr: 0.38, cvr: 0.034 },
   { id: "cmp_social_prosp", name: "Prospecting Broad — Advantage+", channel: "Social", sourceId: "src_meta", offerId: "of_fitness", dailyImpressions: 92000, ctr: 0.014, cpc: 0.62, lpCtr: 0.31, cvr: 0.019 },
   { id: "cmp_social_rtg", name: "Retargeting 30d Engagers", channel: "Social", sourceId: "src_meta", offerId: "of_ecom", dailyImpressions: 21000, ctr: 0.026, cpc: 0.48, lpCtr: 0.41, cvr: 0.043 },
-  { id: "cmp_social_ugc", name: "UGC Hooks — Spark Ads", channel: "Social", sourceId: "src_tiktok", offerId: "of_finapp", dailyImpressions: 118000, ctr: 0.011, cpc: 0.34, lpCtr: 0.27, cvr: 0.016 },
+  { id: "cmp_social_ugc", name: "UGC Hooks — Spark Ads", channel: "Social", sourceId: "src_tiktok", offerId: "of_finapp", dailyImpressions: 118000, ctr: 0.011, cpc: 0.24, lpCtr: 0.27, cvr: 0.028 },
   { id: "cmp_native_advA", name: "Advertorial A — Broad RON", channel: "Native", sourceId: "src_taboola", offerId: "of_insurance", dailyImpressions: 240000, ctr: 0.007, cpc: 0.38, lpCtr: 0.24, cvr: 0.012 },
   { id: "cmp_native_advB", name: "Advertorial B — Whitelist", channel: "Native", sourceId: "src_outbrain", offerId: "of_fitness", dailyImpressions: 96000, ctr: 0.009, cpc: 0.45, lpCtr: 0.28, cvr: 0.015 },
   { id: "cmp_native_list", name: "Listicle — Top 7 Desk Setups", channel: "Native", sourceId: "src_taboola", offerId: "of_ecom", dailyImpressions: 150000, ctr: 0.0058, cpc: 0.31, lpCtr: 0.33, cvr: 0.011 },
   { id: "cmp_video_awareness", name: "In-Stream Awareness 30s", channel: "Video", sourceId: "src_dv360", offerId: "of_saas", dailyImpressions: 185000, ctr: 0.0052, cpc: 0.41, lpCtr: 0.22, cvr: 0.01 },
   { id: "cmp_video_rmk", name: "Skippable Remarketing", channel: "Video", sourceId: "src_dv360", offerId: "of_webinar", dailyImpressions: 46000, ctr: 0.0095, cpc: 0.36, lpCtr: 0.29, cvr: 0.024 },
-  { id: "cmp_email_lifecycle", name: "Lifecycle Newsletter — Weekly", channel: "Email", sourceId: "src_newsletter", offerId: "of_ecom", dailyImpressions: 18500, ctr: 0.041, cpc: 0.05, lpCtr: 0.47, cvr: 0.061 },
+  // Email cost is the fully loaded ESP + creative cost allocated per click.
+  { id: "cmp_email_lifecycle", name: "Lifecycle Newsletter — Weekly", channel: "Email", sourceId: "src_newsletter", offerId: "of_ecom", dailyImpressions: 12000, ctr: 0.041, cpc: 0.55, lpCtr: 0.47, cvr: 0.055 },
 ];
 
 // ---------------------------------------------------------------------------
