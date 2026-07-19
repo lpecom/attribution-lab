@@ -1,8 +1,8 @@
 /**
  * Multi-touch attribution engine.
  *
- * Every model answers the same question — "which touchpoints get credit for
- * this conversion?" — with a different weighting rule. All models conserve
+ * Every model answers the same question ("which touchpoints get credit for
+ * this conversion?") with a different weighting rule. All models conserve
  * value: for each conversion the weights sum to exactly 1, so total credited
  * conversions and revenue are identical across models; only the distribution
  * across channels/campaigns changes.

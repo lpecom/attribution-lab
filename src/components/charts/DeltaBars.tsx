@@ -1,6 +1,6 @@
 /**
  * Delta view: per-channel credit shift of a model relative to last click.
- * Polarity encoding — a diverging blue/red pair around a neutral zero line.
+ * Polarity encoding: a diverging blue/red pair around a neutral zero line.
  * Channel identity is carried by the category tick text, and every bar has a
  * direct value label at its end (labels wear text tokens, not data colors).
  */

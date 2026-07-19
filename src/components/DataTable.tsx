@@ -1,5 +1,5 @@
 /**
- * Generic dense sortable metric table — the core surface of a tracker.
+ * Generic dense sortable metric table, the core surface of a tracker.
  * Numeric cells use tabular figures; the header toggles sort direction.
  */
 

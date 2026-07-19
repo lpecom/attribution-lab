@@ -73,7 +73,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 // ---------------------------------------------------------------------------
 
 const DAYS = 30;
-/** Global traffic scale — keeps the committed JSON comfortably small. */
+/** Global traffic scale; keeps the committed JSON comfortably small. */
 const VOLUME = 0.55;
 const START = Date.UTC(2026, 5, 19); // 2026-06-19T00:00:00Z
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -119,21 +119,21 @@ interface CampaignSpec {
   cvr: number;
 }
 
-// CTRs 0.5–5 %, CVRs 1–8 %, CPCs shaped per channel — media-buying realism.
+// CTRs 0.5 to 5%, CVRs 1 to 8%, CPCs shaped per channel: media-buying realism.
 const campaignSpecs: CampaignSpec[] = [
-  { id: "cmp_search_brand", name: "Brand Protect — Exact", channel: "Search", sourceId: "src_google", offerId: "of_saas", dailyImpressions: 5200, ctr: 0.048, cpc: 1.35, lpCtr: 0.52, cvr: 0.072 },
-  { id: "cmp_search_generic", name: "High-Intent Generic — Phrase", channel: "Search", sourceId: "src_google", offerId: "of_insurance", dailyImpressions: 14500, ctr: 0.031, cpc: 2.4, lpCtr: 0.44, cvr: 0.052 },
+  { id: "cmp_search_brand", name: "Brand Protect - Exact", channel: "Search", sourceId: "src_google", offerId: "of_saas", dailyImpressions: 5200, ctr: 0.048, cpc: 1.35, lpCtr: 0.52, cvr: 0.072 },
+  { id: "cmp_search_generic", name: "High-Intent Generic - Phrase", channel: "Search", sourceId: "src_google", offerId: "of_insurance", dailyImpressions: 14500, ctr: 0.031, cpc: 2.4, lpCtr: 0.44, cvr: 0.052 },
   { id: "cmp_search_comp", name: "Competitor Conquest", channel: "Search", sourceId: "src_bing", offerId: "of_saas", dailyImpressions: 6800, ctr: 0.022, cpc: 1.85, lpCtr: 0.38, cvr: 0.034 },
-  { id: "cmp_social_prosp", name: "Prospecting Broad — Advantage+", channel: "Social", sourceId: "src_meta", offerId: "of_fitness", dailyImpressions: 92000, ctr: 0.014, cpc: 0.62, lpCtr: 0.31, cvr: 0.019 },
+  { id: "cmp_social_prosp", name: "Prospecting Broad - Advantage+", channel: "Social", sourceId: "src_meta", offerId: "of_fitness", dailyImpressions: 92000, ctr: 0.014, cpc: 0.62, lpCtr: 0.31, cvr: 0.019 },
   { id: "cmp_social_rtg", name: "Retargeting 30d Engagers", channel: "Social", sourceId: "src_meta", offerId: "of_ecom", dailyImpressions: 21000, ctr: 0.026, cpc: 0.48, lpCtr: 0.41, cvr: 0.043 },
-  { id: "cmp_social_ugc", name: "UGC Hooks — Spark Ads", channel: "Social", sourceId: "src_tiktok", offerId: "of_finapp", dailyImpressions: 118000, ctr: 0.011, cpc: 0.24, lpCtr: 0.27, cvr: 0.028 },
-  { id: "cmp_native_advA", name: "Advertorial A — Broad RON", channel: "Native", sourceId: "src_taboola", offerId: "of_insurance", dailyImpressions: 240000, ctr: 0.007, cpc: 0.38, lpCtr: 0.24, cvr: 0.012 },
-  { id: "cmp_native_advB", name: "Advertorial B — Whitelist", channel: "Native", sourceId: "src_outbrain", offerId: "of_fitness", dailyImpressions: 96000, ctr: 0.009, cpc: 0.45, lpCtr: 0.28, cvr: 0.015 },
-  { id: "cmp_native_list", name: "Listicle — Top 7 Desk Setups", channel: "Native", sourceId: "src_taboola", offerId: "of_ecom", dailyImpressions: 150000, ctr: 0.0058, cpc: 0.31, lpCtr: 0.33, cvr: 0.011 },
+  { id: "cmp_social_ugc", name: "UGC Hooks - Spark Ads", channel: "Social", sourceId: "src_tiktok", offerId: "of_finapp", dailyImpressions: 118000, ctr: 0.011, cpc: 0.24, lpCtr: 0.27, cvr: 0.028 },
+  { id: "cmp_native_advA", name: "Advertorial A - Broad RON", channel: "Native", sourceId: "src_taboola", offerId: "of_insurance", dailyImpressions: 240000, ctr: 0.007, cpc: 0.38, lpCtr: 0.24, cvr: 0.012 },
+  { id: "cmp_native_advB", name: "Advertorial B - Whitelist", channel: "Native", sourceId: "src_outbrain", offerId: "of_fitness", dailyImpressions: 96000, ctr: 0.009, cpc: 0.45, lpCtr: 0.28, cvr: 0.015 },
+  { id: "cmp_native_list", name: "Listicle - Top 7 Desk Setups", channel: "Native", sourceId: "src_taboola", offerId: "of_ecom", dailyImpressions: 150000, ctr: 0.0058, cpc: 0.31, lpCtr: 0.33, cvr: 0.011 },
   { id: "cmp_video_awareness", name: "In-Stream Awareness 30s", channel: "Video", sourceId: "src_dv360", offerId: "of_saas", dailyImpressions: 185000, ctr: 0.0052, cpc: 0.41, lpCtr: 0.22, cvr: 0.01 },
   { id: "cmp_video_rmk", name: "Skippable Remarketing", channel: "Video", sourceId: "src_dv360", offerId: "of_webinar", dailyImpressions: 46000, ctr: 0.0095, cpc: 0.36, lpCtr: 0.29, cvr: 0.024 },
   // Email cost is the fully loaded ESP + creative cost allocated per click.
-  { id: "cmp_email_lifecycle", name: "Lifecycle Newsletter — Weekly", channel: "Email", sourceId: "src_newsletter", offerId: "of_ecom", dailyImpressions: 12000, ctr: 0.041, cpc: 0.55, lpCtr: 0.47, cvr: 0.055 },
+  { id: "cmp_email_lifecycle", name: "Lifecycle Newsletter - Weekly", channel: "Email", sourceId: "src_newsletter", offerId: "of_ecom", dailyImpressions: 12000, ctr: 0.041, cpc: 0.55, lpCtr: 0.47, cvr: 0.055 },
 ];
 
 // ---------------------------------------------------------------------------
@@ -198,7 +198,7 @@ function buildJourney(closing: CampaignSpec, conversionTs: number): Touchpoint[]
   });
 
   if (rand() < assistProbability[closing.channel]) {
-    // 1–5 assists, geometric-ish: short journeys common, long ones rare.
+    // 1 to 5 assists, geometric-ish: short journeys common, long ones rare.
     let assistCount = 1;
     while (assistCount < 5 && rand() < 0.45) assistCount++;
 

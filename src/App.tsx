@@ -121,7 +121,7 @@ export default function App() {
               {campaignId ? "Campaign drill-down" : NAV.find((n) => n.id === screen)?.label}
             </h1>
             <span className="tnum hidden text-xs text-ink-3 sm:inline">
-              {fmtDate(range.from)} – {fmtDate(range.to)}, {dataset.meta.end.slice(0, 4)}
+              {fmtDate(range.from)} to {fmtDate(range.to)}, {dataset.meta.end.slice(0, 4)}
             </span>
             <SegmentedControl
               ariaLabel="Date range"

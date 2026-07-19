@@ -128,7 +128,7 @@ export function metricColumns({
       label: "CPA",
       align: "right",
       sortValue: (r) => r.cpa,
-      render: (r) => (r.conversions > 0 ? fmtMoney(r.cpa) : "—"),
+      render: (r) => (r.conversions > 0 ? fmtMoney(r.cpa) : "n/a"),
       footer: fmtMoney(t.cpa),
     },
     {

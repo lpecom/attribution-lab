@@ -4,6 +4,13 @@ A Voluum-style campaign tracker and multi-touch attribution dashboard. Front-end
 
 ![Attribution comparison screen](docs/attribution.png)
 
+| Screenshot | What it shows |
+|---|---|
+| [attribution.png](docs/attribution.png) | The centerpiece: the same 3,624 conversions scored under four attribution models, with the credit-shift view and the exact-numbers table |
+| [dashboard.png](docs/dashboard.png) | KPI tiles, daily revenue vs cost, spend share by channel, and top campaigns by profit |
+| [campaigns.png](docs/campaigns.png) | Campaign list with sortable metric columns, sorted by cost |
+| [conversions.png](docs/conversions.png) | Conversion log with a 5-touch journey expanded into a touch-by-touch timeline |
+
 ## Quickstart
 
 ```bash
@@ -11,56 +18,120 @@ npm install
 npm run dev
 ```
 
-Open the printed URL (default `http://localhost:5173`). No backend, no API keys, no network calls at runtime.
+Open the printed local URL (http://localhost:5173 unless that port is taken). The dashboard loads instantly: no backend, no API keys, no network calls at runtime.
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Start the dashboard (Vite) |
-| `npm test` | Attribution engine unit tests (Vitest, 14 tests) |
-| `npm run generate` | Regenerate the dataset — byte-identical, seeded PRNG |
-| `npm run build` | Static production build into `dist/` |
-| `BASE_URL=http://localhost:5173 npx tsx scripts/screenshot.ts` | Recapture the `docs/` screenshots against a running dev server (Playwright) |
+| Command | What it does | Expected result |
+|---|---|---|
+| `npm run dev` | Start the dashboard (Vite) | Prints a local URL; the app runs entirely in the browser |
+| `npm test` | Attribution engine unit tests (Vitest) | 1 file, 14 tests, all passing in under a second |
+| `npm run generate` | Regenerate the dataset | Rewrites `src/data/dataset.json` byte-identically and prints the totals (12 campaigns, 155,647 visits, 3,624 conversions, 58.7% multi-touch) |
+| `npm run build` | Static production build | Emits `dist/` with one JS chunk of about 2 MB (about 298 kB gzipped) |
+| `BASE_URL=http://localhost:5199 npx tsx scripts/screenshot.ts` | Recapture the `docs/` screenshots against a running dev server (Playwright) | Writes the four PNGs and fails if the page logged any console error |
 
-## Why this exists
+I verified every command above against the current commit before writing this file.
+
+## Why I built this
 
 I run paid media (Google Ads Search and Display & Video 360 certified) and I write production code. This lab is the intersection: a tracker UI that a media buyer would recognize, wired to an attribution engine whose behavior is unit-tested rather than asserted.
 
-The dataset is deliberately shaped so the four attribution models disagree in an instructive way — the same disagreement you see in real accounts when a prospecting channel opens journeys that a search or email touch later closes.
+The dataset is deliberately shaped so the four attribution models disagree in an instructive way, the same disagreement you see in real accounts when a prospecting channel opens journeys that a search or email touch later closes.
+
+This repo coexists with my lpx-tracker-demo project: that one demos the full product surface of a tracker, while this one is a smaller from-scratch study focused on making the attribution math itself visible, explained, and tested.
 
 Everything is synthetic and labeled as such in the UI. No real campaigns, advertisers, spend, or users.
 
-## What is inside
+## Screen reference
 
-- **Attribution comparison (the centerpiece)**: the same 3,624 conversions scored under last-click, first-click, linear, and time-decay (7-day half-life), side by side — grouped bars per channel, a credit-shift view comparing any model against last click, and an exact-numbers table whose totals are identical in every column, because all models conserve the total.
-- **Campaign tracker screens**: campaign list with sortable metric columns (visits, clicks, conversions, revenue, cost, profit, CTR, CVR, EPC, CPC, CPA, ROI), traffic-source and offer breakdowns, and campaign drill-down. A global date-range control scopes every screen.
+| Screen | What it does |
+|---|---|
+| Dashboard | KPI tiles (visits, conversions, revenue, cost, profit, ROI), a daily revenue vs cost line chart, spend share by channel with per-channel ROI, and a top-campaigns-by-profit list that links into drill-down |
+| Campaigns | Every campaign with sortable metric columns: visits, clicks, conversions, revenue, cost, profit, CTR, CVR, EPC, CPC, CPA, ROI; click a row to drill down |
+| Campaign drill-down | One campaign's KPI tiles, daily breakdown table, and its own conversion log with journey inspection |
+| Traffic sources | The same metric columns aggregated per source (Google Ads, Meta Ads, Taboola, and so on); click a source to see its campaigns |
+| Offers | Payout-side performance per offer, with the offer's vertical shown inline |
+| Conversions | The full conversion log (3,624 rows in the 30-day range); click a row to expand the ordered multi-touch journey behind it |
+| Attribution | The centerpiece: all four models side by side, a credit-shift view against last click, and the exact-numbers table whose totals match in every column |
 
-  ![Campaign list with sortable metric columns](docs/campaigns.png)
+A global date-range control (last 7, 14, or 30 days, anchored to the dataset's final day) scopes every screen.
 
-  ![Dashboard](docs/dashboard.png)
+### What is real vs what is mocked
 
-- **Conversion log with journey inspection**: every conversion carries its ordered multi-touch journey (58.7% are multi-touch); click a row to expand the touch-by-touch timeline.
+| Part | Status |
+|---|---|
+| Attribution engine (four models as weight vectors) | Real code, unit-tested against fixtures and against the committed dataset |
+| Metric aggregation, date scoping, sorting | Real code; totals rows are recomputed from the same data the cells use |
+| Charts, tables, journey timeline UI | Real rendering (Recharts plus custom components) |
+| Dataset generator and screenshot capture | Real, runnable scripts in `scripts/` |
+| Campaign data, spend, revenue, users | Synthetic, generated by a seeded script; the UI shows a SYNTHETIC DATA badge at all times |
+| Ad platform integrations, postbacks, pixels | Not present; there is no network I/O at runtime |
 
-  ![Conversion log with an expanded journey](docs/conversions.png)
-
-- **Seeded dataset generator** (`scripts/generate-data.ts`): a mulberry32 PRNG with a fixed seed produces 12 campaigns across Search, Social, Native, Video, and Email, 30 days of daily stats, and the 3,624-conversion journey log.
-- **Attribution engine** (`src/lib/attribution.ts`) with tests (`src/lib/attribution.test.ts`): per-touch weight vectors that sum to 1, conservation of conversions and revenue across models, correct first/last-touch selection, time-decay half-life behavior, and the instructive channel spread verified against the committed dataset.
-
-## Why attribution models disagree (plain language)
+## Why the attribution models disagree
 
 A conversion rarely comes from a single ad. A typical journey in this dataset looks like:
 
-> Native ad (day 1) → Social retargeting (day 4) → Search brand click (day 8) → conversion
+> Native ad (day 1) opens, Social retargeting (day 4) assists, Search brand click (day 8) closes, then the conversion fires.
 
-Every attribution model answers the same question — *who gets credit?* — with a different rule:
+Every attribution model answers the same question, "who gets credit?", with a different rule, and each rule rewards a different behavior:
 
-- **Last click** gives all credit to the touch that closed (Search above). This is what most trackers and ad platforms default to, because it needs no journey data. It systematically rewards channels that harvest existing demand.
+- **Last click** gives all credit to the touch that closed (Search above). This is what most trackers and ad platforms default to, because it needs no journey data. It rewards channels that harvest demand that already exists.
 - **First click** gives all credit to the touch that opened the journey (Native above). It rewards channels that create demand and ignores everything that happened after.
-- **Linear** splits credit equally across all touches. Simple, and a reasonable default when you do not know better.
-- **Time decay** splits credit with more weight on recent touches (here, credit halves every 7 days of distance from the conversion). It sits between linear and last click.
+- **Linear** splits credit equally across all touches. It rewards being present anywhere in the journey and is a reasonable default when you do not know better.
+- **Time decay** splits credit with more weight on recent touches; here, credit halves for every 7 days of distance from the conversion. It rewards recency without zeroing out the openers, so it sits between linear and last click.
 
-In this dataset, Native and Social open most journeys but rarely close them, while Search and Email close journeys other channels started. So Native closes only 708 conversions under last click but gets credit for 1,237 under first click — a 75% swing on the same conversion set. A media buyer who only looks at last click would cut the channel that fills the top of their funnel — and see their "efficient" closer channels quietly starve a few weeks later. That is the story the comparison screen makes visible.
+In this dataset, Native and Social open most journeys but rarely close them, while Search and Email close journeys other channels started. So Native closes only 708 conversions under last click but gets credit for 1,237 under first click, a 74.7% swing on the same conversion set. A media buyer who only looks at last click would cut the channel that fills the top of their funnel, then watch the "efficient" closer channels quietly starve a few weeks later. That is the story the comparison screen makes visible.
 
-No model is "correct" — each is a lens with a bias. The point of the lab is making the bias visible and measurable.
+No model is correct. Each is a lens with a bias, and the point of the lab is making the bias visible and measurable: the attribution table prints the exact credited numbers per channel under each model, and every column sums to the same 3,624.
+
+## The seeded dataset
+
+`npm run generate` runs `scripts/generate-data.ts` and rewrites `src/data/dataset.json` (1.3 MB, committed). The output is byte-identical on every run:
+
+- Every random draw comes from one mulberry32 PRNG seeded with the constant `20260619`. There is no `Math.random`, no `Date.now`, and no dependence on machine or timezone (all dates are computed in UTC from a fixed start date).
+- The draws are consumed in a fixed order: per-campaign daily traffic volumes first, then conversions day by day, then each conversion's journey.
+- The file is written with plain `JSON.stringify`, so formatting is stable. I verified determinism by generating twice and comparing SHA-256 hashes: identical.
+
+What it generates: 12 campaigns across Search, Social, Native, Video, and Email, 8 traffic sources, 6 offers, 30 days of daily stats (June 19 to July 18, 2026), and a 3,624-conversion journey log where 58.7% of conversions are multi-touch (2.07 touches on average; multi-touch journeys span 5.6 days on average).
+
+The instructive disagreement is engineered through three dials in the generator: how often each closing channel has earlier assists (Search 78%, Email 86%, Native 32%), a prospecting-heavy channel mix for journey openers (Native 37%, Social 28%), and a flatter mix for middle touches. Because a change to the generator changes `dataset.json` in a reviewable diff, the shape of the story is itself under version control.
+
+## How it works
+
+```
+scripts/generate-data.ts     seeded generator, writes src/data/dataset.json
+scripts/screenshot.ts        Playwright capture of the four docs/ screenshots
+src/lib/types.ts             dataset types shared by generator and app
+src/lib/data.ts              dataset import, date-range presets, lookup maps
+src/lib/metrics.ts           aggregation into table rows and totals
+src/lib/attribution.ts       the four models as per-touch weight vectors
+src/lib/attribution.test.ts  the 14 Vitest tests
+src/lib/colors.ts, format.ts chart palette and number/date formatting
+src/components/              DataTable, JourneyTimeline, charts, UI kit
+src/screens/                 Dashboard, Campaigns, CampaignDetail, Sources,
+                             Offers, Conversions, Attribution
+src/App.tsx                  shell: sidebar, global date range, screen switching
+```
+
+Data flows one way. The generator writes `dataset.json` ahead of time; the app imports that file statically and never fetches anything. Screens filter conversions and daily stats by the global date range, `metrics.ts` aggregates them into table rows, and the Attribution screen feeds the same conversion set through `attribution.ts` to score all four models at once. The mock boundary is exactly the JSON file: everything above it is real application code, everything below it is synthetic.
+
+There is no router and no state library; the shell is a `useState` screen switch, which is all six screens need.
+
+## Tests
+
+`npm test` runs 14 Vitest tests in `src/lib/attribution.test.ts`, in three groups:
+
+- **`touchWeights` (7 tests)**: weights sum to exactly 1 for every model, a single-touch journey gets full credit everywhere, last click and first click place credit on the correct touch, linear splits equally, time decay halves credit per half-life of distance, and time-decay weights always increase toward the conversion.
+- **`attribute` (3 tests)**: totals are conserved on a hand-built fixture, the models genuinely disagree on channel credit (the opener has zero credit under last click and full credit under first click), and last-click credit matches the tracker's native campaign assignment.
+- **Committed dataset (4 tests)**: totals are conserved across all four models over all 3,624 real journeys, the instructive spread holds (Native gains credit monotonically as the model looks earlier in the journey, Search is the mirror image), every journey is chronologically ordered and ends at or before its conversion with the closing campaign matching, and campaign daily stats agree with the conversion log.
+
+That last group means the engine is tested against the data the app actually ships, not just against fixtures.
+
+## Design decisions
+
+- **Models are just weight vectors.** `touchWeights()` returns per-touch weights that sum to exactly 1; the four models differ only in that rule. Conservation is therefore an invariant, not a hope: totals are identical across models by construction, and a test asserts it against the committed dataset.
+- **The campaign tables and the journey log cannot disagree.** Campaign daily stats are aggregated from the conversion log (last-click) at generation time, so the tracker's native numbers and the attribution engine's input are the same data. A unit test enforces the agreement.
+- **Deterministic dataset.** Every random draw comes from a mulberry32 PRNG with a fixed seed, so `npm run generate` is byte-identical and any change to the generator shows up as a reviewable diff of `dataset.json`.
+- **Charts follow a fixed method.** Categorical channel colors are assigned in a fixed slot order (never cycled) and validated against the dark surface: every slot keeps at least 3.5:1 contrast, and adjacent pairs stay separated under protanopia, deuteranopia, and tritanopia simulation. One axis per chart, a legend for every multi-series chart, and tooltips enhance but never gate (every charted value is also in a table). The credit-shift view uses a diverging blue/red pair around a neutral zero, reserved for polarity.
+- **Plain state instead of a router.** Navigation is one `useState` in `App.tsx`. A router would add a dependency to serve six screens with no deep links.
 
 ## Metric definitions
 
@@ -73,27 +144,20 @@ No model is "correct" — each is a lens with a bias. The point of the lab is ma
 | EPC | Revenue / clicks |
 | CPC | Cost / visits |
 | CPA | Cost / conversions |
-| Profit | Revenue − cost |
-| ROI | (Revenue − cost) / cost |
+| Profit | Revenue minus cost |
+| ROI | (Revenue minus cost) / cost |
 
 Conversions in tracker tables are counted last-click (the tracker default); the Attribution screen is where the other models come in.
 
-## Design decisions
-
-- **Models are just weight vectors.** `touchWeights()` returns per-touch weights that sum to exactly 1; the four models differ only in that rule. Conservation is therefore an invariant, not a hope — totals are identical across models by construction, and a test asserts it against the committed dataset.
-- **The campaign tables and the journey log cannot disagree.** Campaign daily stats are aggregated from the conversion log (last-click) at generation time, so the tracker's native numbers and the attribution engine's input are the same data. A unit test enforces the agreement.
-- **Deterministic dataset.** Every random draw comes from a mulberry32 PRNG with a fixed seed, so `npm run generate` is byte-identical and any change to the generator shows up as a reviewable diff of `dataset.json`.
-- **Charts follow a fixed method**: categorical channel colors are assigned in a fixed slot order (never cycled) and validated against the dark surface — every slot ≥ 3.5:1 contrast, and adjacent pairs stay separated under protanopia, deuteranopia, and tritanopia simulation (worst pair ΔE00 ≈ 9). One axis per chart; a legend for every multi-series chart; tooltips enhance but never gate (every charted value is also in a table). The credit-shift view uses a diverging blue/red pair around a neutral zero, reserved for polarity.
-
 ## Limitations
 
-- **All data is synthetic.** Generated by a seeded script with hand-tuned channel economics. Realistic in shape (CTRs 0.5–5%, CVRs 1–8%, plausible CPCs), but it proves UI and engine correctness, not media-buying results.
-- **No real ingestion.** There are no postbacks, pixels, click IDs, or API integrations. A real tracker's hard parts — redirect latency, bot filtering, dedup, timezone alignment — are out of scope.
+- **All data is synthetic.** Generated by a seeded script with hand-tuned channel economics. Realistic in shape (CTRs 0.5 to 5%, CVRs 1 to 8%, plausible CPCs), but it proves UI and engine correctness, not media-buying results.
+- **No real ingestion.** There are no postbacks, pixels, click IDs, or API integrations. A real tracker's hard parts (redirect latency, bot filtering, dedup, timezone alignment) are out of scope.
 - **Four rule-based models only.** No position-based (U-shaped) model and no data-driven attribution; DDA needs volumes and counterfactuals a synthetic lab cannot honestly provide.
-- **The dataset ships in the bundle** (1.4 MB JSON), so the production build is one ~2 MB JS chunk (~300 kB gzipped). Fine for a lab, not how you would ship production.
+- **The dataset ships in the bundle** (1.3 MB JSON), so the production build is one JS chunk of about 2 MB (about 298 kB gzipped). Fine for a lab, not how you would ship production.
 - **Dark theme only**, and primarily tested in Chromium at desktop widths. Tables scroll horizontally on narrow screens rather than reflowing.
 - Journey timestamps and stats are UTC.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT license, see [LICENSE](LICENSE).

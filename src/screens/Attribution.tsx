@@ -75,7 +75,7 @@ export function Attribution({ range }: { range: DateRange }) {
             <strong className="text-ink">First click</strong> gives it all to the touch that
             opened. <strong className="text-ink">Linear</strong> splits credit equally across
             every touch, and <strong className="text-ink">time decay</strong> splits it with a
-            7-day half-life, so recent touches earn more. All four conserve the total —
+            7-day half-life, so recent touches earn more. All four conserve the total;
             only the split changes.
           </p>
           {story && (
@@ -83,7 +83,7 @@ export function Attribution({ range }: { range: DateRange }) {
               In this range, <strong className="text-ink">{story.channel}</strong> closes only{" "}
               <span className="tnum">{fmtInt(story.last)}</span> conversions (last click) but
               opened journeys worth <span className="tnum">{fmtInt(story.first)}</span> under
-              first click —{" "}
+              first click, a swing of{" "}
               <strong className="text-ink">{fmtSignedPct(story.lift - 1)}</strong>. A media
               buyer looking only at last click would cut the channel that fills the top of
               the funnel.
@@ -104,7 +104,7 @@ export function Attribution({ range }: { range: DateRange }) {
 
       <Card
         title="Credited by channel, model by model"
-        subtitle="Same conversions, four scoring rules — the split changes, the total does not"
+        subtitle="Same conversions, four scoring rules: the split changes, the total does not"
         actions={
           <SegmentedControl
             ariaLabel="Measure"

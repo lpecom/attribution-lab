@@ -1,7 +1,7 @@
 /**
  * Chart color assignments. Categorical hues are assigned to channels in a
  * fixed slot order (never cycled) and validated for CVD separation and
- * contrast against the dark chart surface — see the README design notes.
+ * contrast against the dark chart surface; see the README design notes.
  */
 
 import type { Channel } from "./types";
